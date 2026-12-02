@@ -1,0 +1,32 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>Acceso</title>
+<meta name="theme-color" content="#f7f6f2">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>html,body{margin:0;height:100%;background:#0e1117;color:#e6e9ef;font:16px system-ui,sans-serif}
+form{max-width:340px;margin:0 auto;padding:22vh 24px 0;display:flex;flex-direction:column;gap:12px}
+input,button{font:inherit;padding:13px;border-radius:10px;border:1px solid #2a3140;background:#161b24;color:inherit}
+button{background:#2f6fed;border:0;font-weight:600}label{font-size:14px;opacity:.8}#m{min-height:1.2em;font-size:14px;opacity:.85}</style></head>
+<body><form id="f" autocomplete="off"><h2 style="margin:0 0 6px">Acceso</h2>
+<input id="p" type="password" placeholder="Contraseña" autocapitalize="off" autocomplete="current-password" required>
+<label><input id="r" type="checkbox" style="vertical-align:middle;margin-right:8px">Recordar en este dispositivo</label>
+<button id="b">Entrar</button><div id="m"></div></form>
+<script>
+(function(){var K="ac.ki1";var u=function(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})};
+var $=function(x){return document.getElementById(x)};
+async function open_(p){var E=await (await fetch("index.enc?v=i1",{cache:"no-cache"})).json();
+var base=await crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveKey"]);
+var key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:u(E.s),iterations:E.it,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+var buf=await crypto.subtle.decrypt({name:"AES-GCM",iv:u(E.i)},key,u(E.c));
+var h=new TextDecoder().decode(buf);document.open();document.write(h);document.close();}
+async function go(p,rem,silent){var m=$("m");m.textContent=silent?"":"Descifrando…";
+try{if(!(window.crypto&&crypto.subtle)){m.textContent="Hace falta HTTPS.";return}
+p=p.trim().toLowerCase();await open_(p);try{if(rem)localStorage.setItem(K,p);else localStorage.removeItem(K)}catch(e){}}
+catch(e){m.textContent=silent?"":"Contraseña incorrecta.";if(silent){try{localStorage.removeItem(K)}catch(x){}}$("b").disabled=false}}
+$("f").addEventListener("submit",function(e){e.preventDefault();$("b").disabled=true;go($("p").value,$("r").checked,false)});
+var sv=null;try{sv=localStorage.getItem(K)}catch(e){}if(sv){$("r").checked=true;go(sv,true,true)}else $("p").focus();
+if("serviceWorker"in navigator&&location.protocol.indexOf("http")==0)navigator.serviceWorker.register("sw.js").catch(function(){});
+})();
+</script></body></html>
