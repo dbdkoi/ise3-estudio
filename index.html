@@ -16,14 +16,17 @@ button{background:#2f6fed;border:0;font-weight:600}label{font-size:14px;opacity:
 <script>
 (function(){var K="ac.ki1";var u=function(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})};
 var $=function(x){return document.getElementById(x)};
-async function open_(p){var E=await (await fetch("index.enc?v=i1",{cache:"no-cache"})).json();
-var base=await crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveKey"]);
-var key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:u(E.s),iterations:E.it,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+async function open_(p,rem){var E=await (await fetch("index.enc?v=i1",{cache:"no-cache"})).json();var raw;
+if(p.indexOf("k1:")===0){raw=u(p.slice(3))}else{var base=await crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveBits"]);
+raw=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:u(E.s),iterations:E.it,hash:"SHA-256"},base,256))}
+var key=await crypto.subtle.importKey("raw",raw,{name:"AES-GCM"},false,["decrypt"]);
 var buf=await crypto.subtle.decrypt({name:"AES-GCM",iv:u(E.i)},key,u(E.c));
+/* Se guarda la clave derivada, nunca la contraseña. */
+try{if(rem)localStorage.setItem(K,"k1:"+btoa(String.fromCharCode.apply(null,raw)));else localStorage.removeItem(K)}catch(e){}
 var h=new TextDecoder().decode(buf);document.open();document.write(h);document.close();}
 async function go(p,rem,silent){var m=$("m");m.textContent=silent?"":"Descifrando…";
 try{if(!(window.crypto&&crypto.subtle)){m.textContent="Hace falta HTTPS.";return}
-p=p.trim().toLowerCase();await open_(p);try{if(rem)localStorage.setItem(K,p);else localStorage.removeItem(K)}catch(e){}}
+if(p.indexOf("k1:")!==0)p=p.trim().toLowerCase();await open_(p,rem);}
 catch(e){m.textContent=silent?"":"Contraseña incorrecta.";if(silent){try{localStorage.removeItem(K)}catch(x){}}$("b").disabled=false}}
 $("f").addEventListener("submit",function(e){e.preventDefault();$("b").disabled=true;go($("p").value,$("r").checked,false)});
 var sv=null;try{sv=localStorage.getItem(K)}catch(e){}if(sv){$("r").checked=true;go(sv,true,true)}else $("p").focus();
