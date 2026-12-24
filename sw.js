@@ -1,7 +1,7 @@
-const CACHE_NAME = 'ise3-v9';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './oficial.enc', './index.enc'];
+const CACHE_NAME = 'ise3-v10';
+const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './index.enc?v=i2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ise3-') && k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
