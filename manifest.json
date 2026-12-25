@@ -7,5 +7,40 @@
   "background_color": "#f7f6f2",
   "theme_color": "#f7f6f2",
   "lang": "es",
-  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Hoy",
+      "url": "./#hoy"
+    },
+    {
+      "name": "Repasar palabras",
+      "url": "./#cartas"
+    },
+    {
+      "name": "Repasar fallos",
+      "url": "./#fallos"
+    },
+    {
+      "name": "Writing",
+      "url": "./#writing"
+    }
+  ],
+  "share_target": {
+    "action": "compartir",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
 }
