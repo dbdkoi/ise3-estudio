@@ -10,13 +10,13 @@ form{max-width:340px;margin:0 auto;padding:22vh 24px 0;display:flex;flex-directi
 input,button{font:inherit;padding:13px;border-radius:10px;border:1px solid #2a3140;background:#161b24;color:inherit}
 button{background:#2f6fed;border:0;font-weight:600}label{font-size:14px;opacity:.8}#m{min-height:1.2em;font-size:14px;opacity:.85}</style></head>
 <body><form id="f" autocomplete="off"><h2 style="margin:0 0 6px">Acceso</h2>
-<input id="p" type="password" placeholder="Contraseña" autocapitalize="off" autocomplete="current-password" required>
+<input id="p" type="password" aria-label="Contraseña" placeholder="Contraseña" autocapitalize="off" autocomplete="current-password" required>
 <label><input id="r" type="checkbox" style="vertical-align:middle;margin-right:8px">Recordar en este dispositivo</label>
-<button id="b">Entrar</button><div id="m"></div></form>
+<button id="b">Entrar</button><div id="m" role="status"></div></form>
 <script>
 (function(){var K="ac.ki1";var u=function(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})};
 var $=function(x){return document.getElementById(x)};
-async function open_(p,rem){var E=await (await fetch("index.enc?v=i7",{cache:"no-cache"})).json();var raw;
+async function open_(p,rem){var E;try{var r=await fetch("index.enc?v=i8",{cache:"no-cache"});if(!r.ok)throw Error();E=await r.json()}catch(err){throw Error("red")}var raw;
 if(p.indexOf("k1:")===0){raw=u(p.slice(3))}else{var base=await crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveBits"]);
 raw=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:u(E.s),iterations:E.it,hash:"SHA-256"},base,256))}
 var key=await crypto.subtle.importKey("raw",raw,{name:"AES-GCM"},false,["decrypt"]);
@@ -27,7 +27,7 @@ var h=new TextDecoder().decode(buf);document.open();document.write(h);document.c
 async function go(p,rem,silent){var m=$("m");m.textContent=silent?"":"Descifrando…";
 try{if(!(window.crypto&&crypto.subtle)){m.textContent="Hace falta HTTPS.";return}
 if(p.indexOf("k1:")!==0)p=p.trim().toLowerCase();await open_(p,rem);}
-catch(e){m.textContent=silent?"":"Contraseña incorrecta.";if(silent){try{localStorage.removeItem(K)}catch(x){}}$("b").disabled=false}}
+catch(e){if(e.message==="red"){m.textContent="No se ha podido cargar el estudio. Comprueba la conexión e inténtalo de nuevo.";$("b").disabled=false;return}m.textContent=silent?"":"Contraseña incorrecta.";if(silent){try{localStorage.removeItem(K)}catch(x){}}$("b").disabled=false}}
 $("f").addEventListener("submit",function(e){e.preventDefault();$("b").disabled=true;go($("p").value,$("r").checked,false)});
 var sv=null;try{sv=localStorage.getItem(K)}catch(e){}if(sv){$("r").checked=true;go(sv,true,true)}else $("p").focus();
 if("serviceWorker"in navigator&&location.protocol.indexOf("http")==0)navigator.serviceWorker.register("sw.js").catch(function(){});
