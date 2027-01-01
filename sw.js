@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ise3-v20';
+const CACHE_NAME = 'ise3-v21';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './c1-192.png', './c1-512.png', './portadas.webp', './nuevas.enc', './index.enc?v=i11', './completa/', './completa/index.enc?v=i3', './completa/oficial.enc'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ise3-') && k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
